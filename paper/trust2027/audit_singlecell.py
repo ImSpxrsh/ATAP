@@ -44,6 +44,10 @@ res["guardian_donor_threshold_sensitivity"] = [
     {"min_cells_per_group": threshold, **summarize(donor_differences(guardian, threshold))}
     for threshold in (1, 5, 10, 20)
 ]
+guardian_deltas = donor_differences(guardian, 10)["delta_median"]
+leave_one_out = [float(guardian_deltas.drop(i).median()) for i in guardian_deltas.index]
+res["guardian_leave_one_donor_out_median_range"] = [min(leave_one_out), max(leave_one_out)]
 print("Original pooled-cell p:", res["original_cell_level_guardian_test"]["p"])
 print("Donor threshold checks:", res["guardian_donor_threshold_sensitivity"])
+print("Leave-one-donor-out median range:", res["guardian_leave_one_donor_out_median_range"])
 json.dump(res, open(out / "singlecell_donor_audit.json", "w"), indent=2)

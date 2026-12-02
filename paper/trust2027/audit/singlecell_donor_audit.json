@@ -151,5 +151,9 @@
       "n_zero": 0,
       "wilcoxon_exact_p_nonzero": 0.125
     }
+  ],
+  "guardian_leave_one_donor_out_median_range": [
+    0.15869565217391302,
+    0.27805578342904014
   ]
 }

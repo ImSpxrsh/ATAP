@@ -1,0 +1,72 @@
+"""Run the ATAP audit and check its saved numerical outputs."""
+
+import argparse
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parent
+
+
+def compare(expected, actual, field):
+    if isinstance(expected, dict) and isinstance(actual, dict) and expected.keys() == actual.keys():
+        for key in expected:
+            compare(expected[key], actual[key], f"{field}.{key}")
+    elif isinstance(expected, list) and isinstance(actual, list) and len(expected) == len(actual):
+        for i, (left, right) in enumerate(zip(expected, actual)):
+            compare(left, right, f"{field}[{i}]")
+    elif isinstance(expected, float) and isinstance(actual, (float, int)):
+        if not math.isclose(expected, actual, rel_tol=1e-9, abs_tol=1e-12):
+            raise ValueError(f"{field}: expected {expected}, found {actual}")
+    elif expected != actual:
+        raise ValueError(f"{field}: saved result differs")
+
+
+def run(script, *args, status=0, diagnostic=""):
+    result = subprocess.run(
+        [sys.executable, str(ROOT / script), *map(str, args)],
+        text=True, capture_output=True,
+    )
+    if result.returncode != status or diagnostic not in result.stderr:
+        raise RuntimeError(f"{script} exited {result.returncode}\n{result.stdout}{result.stderr}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sleepstudy", type=Path, help="optional external CSV")
+    args = parser.parse_args()
+    examples = ROOT / "examples"
+    run("check_manifest.py", examples / "atap_corrected.json")
+    for name, diagnostic in (
+        ("pooled_cells_invalid", "6 repeated grouping IDs"),
+        ("score_collision_invalid", "maps to ATAP-S-v1 and ATAP-V-v1"),
+        ("orientation_invalid", "orientation disagrees with the registry"),
+    ):
+        run("check_manifest.py", examples / f"{name}.json", status=1, diagnostic=diagnostic)
+    print("Verified four ATAP manifest cases", flush=True)
+    with TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        for script, name in (
+            ("audit_ablation.py", "ablation_audit.json"),
+            ("audit_singlecell.py", "singlecell_donor_audit.json"),
+            ("audit_aggregation.py", "aggregation_audit.json"),
+        ):
+            run(script, ROOT.parents[1], out)
+            expected = json.loads((ROOT / "audit" / name).read_text())
+            actual = json.loads((out / name).read_text())
+            compare(expected, actual, name)
+            print(f"Verified {name}", flush=True)
+        run("make_figures.py", out / "figures", out)
+        if not (out / "figures" / "fig_audit.pdf").stat().st_size:
+            raise RuntimeError("Ablation figure is empty")
+        print("Regenerated the ablation figure", flush=True)
+    if args.sleepstudy:
+        run("sleepstudy_check.py", args.sleepstudy)
+        print("Verified three external sleepstudy manifest cases")
+
+
+if __name__ == "__main__":
+    main()
