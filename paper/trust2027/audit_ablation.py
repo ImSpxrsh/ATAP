@@ -13,6 +13,7 @@ import numpy as np, pandas as pd
 from scipy import stats
 
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
 SEED, NB, NP = 20261201, 10000, 10000
 rows = []
 for cohort in ["depmap", "beataml"]:

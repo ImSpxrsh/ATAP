@@ -6,19 +6,44 @@ import sys, json, pathlib
 import pandas as pd
 from scipy import stats
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
 d = pd.read_csv(repo / "outputs/tables/SC_cells.csv", index_col=0)
 m = d[d.malignant]
 res = {"n_cells_malignant": int(len(m)), "n_donors_malignant": int(m["sample"].nunique()), "features": {}}
-for feat in ["guardian_dependence", "MCL1", "executioner_availability"]:
+guardian = "guardian_dependence"
+pooled = stats.mannwhitneyu(
+    m.loc[m.monocytic, guardian], m.loc[~m.monocytic, guardian], alternative="two-sided"
+)
+res["original_cell_level_guardian_test"] = {
+    "U": float(pooled.statistic),
+    "p": float(pooled.pvalue),
+    "interpretation": "Reproduction only. The test treats clustered cells as independent.",
+}
+
+
+def donor_differences(feature, min_cells):
     rows = []
     for s, g in m.groupby("sample"):
-        mo, pr = g[g.monocytic][feat], g[~g.monocytic][feat]
-        if len(mo) >= 10 and len(pr) >= 10:
+        mo, pr = g[g.monocytic][feature], g[~g.monocytic][feature]
+        if len(mo) >= min_cells and len(pr) >= min_cells:
             rows.append({"donor": s, "n_mono": len(mo), "n_other": len(pr), "delta_median": float(mo.median() - pr.median())})
-    t = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def summarize(t):
     nz = t.delta_median[t.delta_median != 0]
     p = float(stats.wilcoxon(nz, alternative="two-sided", method="exact").pvalue) if len(nz) else None
-    res["features"][feat] = {"donors": rows, "n_donors": len(t), "n_positive": int((t.delta_median > 0).sum()),
+    return {"n_donors": len(t), "n_positive": int((t.delta_median > 0).sum()),
         "n_zero": int((t.delta_median == 0).sum()), "wilcoxon_exact_p_nonzero": p}
-    print(feat, t.round(3).to_dict("records"), "pos", res["features"][feat]["n_positive"], "/", len(t), "p", p)
+
+
+for feat in [guardian, "MCL1", "executioner_availability"]:
+    differences = donor_differences(feat, 10)
+    res["features"][feat] = {"donors": differences.to_dict("records"), **summarize(differences)}
+res["guardian_donor_threshold_sensitivity"] = [
+    {"min_cells_per_group": threshold, **summarize(donor_differences(guardian, threshold))}
+    for threshold in (1, 5, 10, 20)
+]
+print("Original pooled-cell p:", res["original_cell_level_guardian_test"]["p"])
+print("Donor threshold checks:", res["guardian_donor_threshold_sensitivity"])
 json.dump(res, open(out / "singlecell_donor_audit.json", "w"), indent=2)

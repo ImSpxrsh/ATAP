@@ -116,5 +116,40 @@
       "n_zero": 5,
       "wilcoxon_exact_p_nonzero": null
     }
-  }
+  },
+  "original_cell_level_guardian_test": {
+    "U": 1885532.5,
+    "p": 1.412506574845633e-69,
+    "interpretation": "Reproduction only. The test treats clustered cells as independent."
+  },
+  "guardian_donor_threshold_sensitivity": [
+    {
+      "min_cells_per_group": 1,
+      "n_donors": 6,
+      "n_positive": 5,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.0625
+    },
+    {
+      "min_cells_per_group": 5,
+      "n_donors": 5,
+      "n_positive": 4,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.125
+    },
+    {
+      "min_cells_per_group": 10,
+      "n_donors": 5,
+      "n_positive": 4,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.125
+    },
+    {
+      "min_cells_per_group": 20,
+      "n_donors": 4,
+      "n_positive": 4,
+      "n_zero": 0,
+      "wilcoxon_exact_p_nonzero": 0.125
+    }
+  ]
 }
