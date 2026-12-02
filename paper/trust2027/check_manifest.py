@@ -14,6 +14,22 @@ def require_text(record, fields, context):
             raise ValueError(f"{context}: {field} must be nonempty text")
 
 
+def repeated_group_count(groups):
+    return sum(count > 1 for key, count in groups.items() if key)
+
+
+def check_independent_groups(ids):
+    """Reject missing or repeated group IDs in the actual rows about to be tested."""
+    if ids.empty or ids.isna().any():
+        raise ValueError("empty data or missing grouping IDs")
+    groups = Counter(str(value).strip() for value in ids)
+    if "" in groups:
+        raise ValueError("empty data or missing grouping IDs")
+    repeated = repeated_group_count(groups)
+    if repeated:
+        raise ValueError(f"{repeated} repeated grouping IDs in independent rows")
+
+
 def check_manifest(path):
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if manifest.get("version") != 1:
@@ -75,7 +91,7 @@ def check_manifest(path):
         if not groups or "" in groups:
             errors.append(f"{result_id}: empty table or missing grouping IDs")
         if dependence == "independent":
-            repeated = sum(count > 1 for key, count in groups.items() if key)
+            repeated = repeated_group_count(groups)
             if repeated:
                 errors.append(f"{result_id}: {repeated} repeated grouping IDs in independent rows")
     return errors

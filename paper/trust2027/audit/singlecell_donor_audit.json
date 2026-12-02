@@ -117,6 +117,10 @@
       "wilcoxon_exact_p_nonzero": null
     }
   },
+  "original_test_runtime_check": {
+    "blocked": true,
+    "diagnostic": "6 repeated grouping IDs in independent rows"
+  },
   "original_cell_level_guardian_test": {
     "U": 1885532.5,
     "p": 1.412506574845633e-69,
@@ -155,5 +159,37 @@
   "guardian_leave_one_donor_out_median_range": [
     0.15869565217391302,
     0.27805578342904014
+  ],
+  "guardian_mixed_model": [
+    {
+      "min_cells_per_group": 1,
+      "n_cells": 3434,
+      "n_donors": 6,
+      "fits": {
+        "lbfgs": {
+          "monocytic_coefficient": 0.1187,
+          "boundary_warning": true
+        },
+        "powell": {
+          "monocytic_coefficient": 0.1187,
+          "boundary_warning": true
+        }
+      }
+    },
+    {
+      "min_cells_per_group": 10,
+      "n_cells": 3334,
+      "n_donors": 5,
+      "fits": {
+        "lbfgs": {
+          "monocytic_coefficient": 0.1144,
+          "boundary_warning": true
+        },
+        "powell": {
+          "monocytic_coefficient": 0.1144,
+          "boundary_warning": true
+        }
+      }
+    }
   ]
 }

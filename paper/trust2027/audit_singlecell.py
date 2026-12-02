@@ -3,14 +3,37 @@ The original test treated 3,434 malignant cells as independent (Mann-Whitney on 
 unit: per-donor medians for monocytic vs non-monocytic malignant cells, donors with >=10 cells in each group,
 then an exact Wilcoxon signed-rank test across donors.  Usage: python audit_singlecell.py <ATAP repo> <out dir>"""
 import sys, json, pathlib
+import warnings
 import pandas as pd
 from scipy import stats
+from statsmodels.formula.api import mixedlm
+
+from check_manifest import check_independent_groups
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 d = pd.read_csv(repo / "outputs/tables/SC_cells.csv", index_col=0)
-m = d[d.malignant]
+m = d.loc[d.malignant].copy()
+m["monocytic_indicator"] = m.monocytic.astype(int)
 res = {"n_cells_malignant": int(len(m)), "n_donors_malignant": int(m["sample"].nunique()), "features": {}}
 guardian = "guardian_dependence"
+# Keep the historical calculation below so its reported result can be reproduced.
+# The guarded path checks the donor IDs of the exact frame passed to the test.
+def guarded_mannwhitney(rows, feature, condition, group_key):
+    check_independent_groups(rows[group_key])
+    return stats.mannwhitneyu(
+        rows.loc[rows[condition], feature],
+        rows.loc[~rows[condition], feature],
+        alternative="two-sided",
+    )
+
+
+try:
+    guarded_mannwhitney(m, guardian, "monocytic", "sample")
+except ValueError as exc:
+    res["original_test_runtime_check"] = {"blocked": True, "diagnostic": str(exc)}
+else:
+    raise RuntimeError("The historical pooled test unexpectedly passed the donor check")
+
 pooled = stats.mannwhitneyu(
     m.loc[m.monocytic, guardian], m.loc[~m.monocytic, guardian], alternative="two-sided"
 )
@@ -47,6 +70,35 @@ res["guardian_donor_threshold_sensitivity"] = [
 guardian_deltas = donor_differences(guardian, 10)["delta_median"]
 leave_one_out = [float(guardian_deltas.drop(i).median()) for i in guardian_deltas.index]
 res["guardian_leave_one_donor_out_median_range"] = [min(leave_one_out), max(leave_one_out)]
+def fit_guardian_model(rows, optimizer):
+    model = mixedlm(
+        "guardian_dependence ~ monocytic_indicator",
+        rows,
+        groups=rows["sample"],
+        re_formula="~monocytic_indicator",
+        missing="raise",
+    )
+    with warnings.catch_warnings(record=True) as messages:
+        warnings.simplefilter("always")
+        fit = model.fit(reml=True, method=optimizer)
+    if not fit.converged:
+        raise RuntimeError(f"Mixed model failed to converge with {optimizer}")
+    return {
+        "monocytic_coefficient": round(float(fit.fe_params["monocytic_indicator"]), 4),
+        "boundary_warning": any("boundary" in str(item.message).lower() for item in messages),
+    }
+
+
+eligible = donor_differences(guardian, 10)["donor"]
+res["guardian_mixed_model"] = [
+    {
+        "min_cells_per_group": minimum,
+        "n_cells": len(rows),
+        "n_donors": int(rows["sample"].nunique()),
+        "fits": {method: fit_guardian_model(rows, method) for method in ("lbfgs", "powell")},
+    }
+    for minimum, rows in ((1, m), (10, m[m["sample"].isin(eligible)]))
+]
 print("Original pooled-cell p:", res["original_cell_level_guardian_test"]["p"])
 print("Donor threshold checks:", res["guardian_donor_threshold_sensitivity"])
 print("Leave-one-donor-out median range:", res["guardian_leave_one_donor_out_median_range"])

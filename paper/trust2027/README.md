@@ -27,6 +27,20 @@ The package includes the expected JSON outputs under `paper/trust2027/audit/`. T
 
 The exploratory aggregation check compares the arithmetic mean and the minimum of the same ranked components against the guardian-only score, using 10,000 paired resamples. Both alternatives lower the point estimate in both cohorts, while only the DepMap minimum comparison has a 95% interval wholly below zero. This comparison does not vary the component definitions.
 
+## Single-cell model sensitivity
+
+The single-cell script passes the same processed frame used for the historical
+Mann–Whitney calculation to a guarded test, which refuses the six repeated donor IDs
+before constructing the test vectors. The script then runs the original historical
+calculation explicitly for reproduction. This runtime check requires a caller-supplied
+donor column and applies only to the wrapped test.
+
+As a sensitivity analysis, the script fits a linear mixed model of the guardian rank
+with a fixed effect for monocytic state and donor-specific intercepts and state slopes
+using REML. The mean contrast is about 0.119 across all six donors and 0.114 across the
+five donors with at least 10 cells per state. Both optimizers warn about a variance
+estimate near the boundary. The model is descriptive with so few donors.
+
 ## Beat AML patient grouping
 
 The [public Beat AML 2 sample workbook](https://biodev.github.io/BeatAML2/) maps all 367
