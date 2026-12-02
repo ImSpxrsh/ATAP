@@ -70,6 +70,11 @@ def main():
             actual = json.loads((out / name).read_text())
             compare(expected, actual, name)
             print(f"Verified {name}", flush=True)
+            figure = out / "audit_comparison.pdf"
+            run("draw_case_figure.py", out, figure)
+            if not figure.stat().st_size:
+                raise RuntimeError("Case-study figure is empty")
+            print("Regenerated the manuscript comparison figure", flush=True)
         if args.dietox:
             name = "invariance_audit.json"
             run("audit_invariance.py", ROOT.parents[1], out / name,

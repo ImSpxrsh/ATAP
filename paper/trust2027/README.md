@@ -2,7 +2,7 @@
 
 The dependency-free result-manifest checker and its example commands are documented in [MANIFEST.md](MANIFEST.md).
 
-This supplement reproduces the paired ablation and the pooled-cell and donor-level analyses. It also redraws the manuscript figure. All inputs are processed tables. After installing the Python dependencies, the audit runs offline on a laptop.
+This supplement reproduces the paired ablation and the pooled-cell and donor-level analyses. With the public Beat AML crosswalk, it also redraws the current manuscript figure. All inputs are processed tables. After installing the Python dependencies, the audit runs offline on a laptop.
 
 From the repository root, run the verifier. It checks the manifest examples, compares
 the regenerated numerical outputs to the saved results, and redraws the original sample-level ablation figure. The current manuscript reports patient-cluster intervals for Beat AML.
@@ -56,6 +56,13 @@ python paper/trust2027/verify_audit.py --beataml-map /tmp/beataml_sample_map.xls
 
 Workbook SHA-256: `5581140cedd3348ec78bed878c27aa12c9538a5fab115324b91ca56aa138f0fc`.
 The expected cluster-bootstrap results are in `audit/beataml_patient_audit.json`.
+To retain the manuscript comparison figure, run the figure script on the verified
+numerical outputs bundled with the audit. Its two panels show the five donor-level
+median contrasts and the paired DepMap and Beat AML intervals.
+
+```sh
+python paper/trust2027/draw_case_figure.py paper/trust2027/audit /tmp/audit_comparison.pdf
+```
 The sample-level Beat AML intervals in the original ablation and aggregation JSON files
 are retained for comparison. Use the patient-cluster intervals in the current manuscript.
 
