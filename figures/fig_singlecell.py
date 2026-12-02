@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """F_singlecell — single-cell guardian/executioner map (van Galen AML atlas).
-Monocytic malignant cells occupy a distinct, MCL-1-high / guardian-dependent region of the
-plane vs primitive cells — a single-cell mechanism for the monocytic venetoclax-resistance
-signature, in the exact axis the framework scores. Expression-based; no efficacy claim."""
+Descriptive: violins pool cells across donors. Inference is at the donor level
+(src/singlecell.py donor_level; outputs/tables/SC_donor_level_summary.csv), where monocytic
+cells show higher guardian dependence in 4/5 donors (exact Wilcoxon p=0.125). Expression-based;
+no efficacy claim."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -38,7 +39,7 @@ for pc, c in zip(parts["bodies"], [style.ACCENT, style.RED]):
     pc.set_facecolor(c); pc.set_alpha(0.6)
 ax2.set_xticks([1, 2]); ax2.set_xticklabels(["primitive", "monocytic"])
 ax2.set_ylabel("guardian dependence")
-ax2.set_title("(b) guardian dependence\n(mono 0.67 vs prim 0.25, p≈1e-69)", fontsize=9.5)
+ax2.set_title("(b) guardian dependence (pooled cells)\nhigher in 4/5 donors, donor-level p=0.125", fontsize=9.5)
 
 # (c) MCL1 per-cell by group
 parts = ax3.violinplot([prim["MCL1"], mono["MCL1"]], showmedians=True)
@@ -46,9 +47,9 @@ for pc, c in zip(parts["bodies"], [style.ACCENT, style.RED]):
     pc.set_facecolor(c); pc.set_alpha(0.6)
 ax3.set_xticks([1, 2]); ax3.set_xticklabels(["primitive", "monocytic"])
 ax3.set_ylabel("MCL1 (log-norm)")
-ax3.set_title("(c) MCL-1 expression\n(p≈8e-64) — the resistance driver", fontsize=9.5)
+ax3.set_title("(c) MCL-1 expression (pooled cells)\nhigher in 3/5 donors, donor-level p=0.25", fontsize=9.5)
 
-fig.suptitle("Single-cell layer (van Galen AML atlas, 8 patients, 3,434 malignant cells) — "
-             "monocytic cells occupy a distinct MCL-1-high, guardian-dependent state",
+fig.suptitle("Single-cell layer (van Galen AML atlas; 3,434 malignant cells from 6 donors) — "
+             "descriptive: monocytic cells tend toward higher guardian dependence",
              fontsize=10, y=1.02)
 style.save(fig, "F_singlecell")

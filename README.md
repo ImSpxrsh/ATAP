@@ -52,12 +52,13 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full tech stack and how each pi
   executioner axis is orthogonal to measured venetoclax resistance. *(extended; F5, ablation, PANMIMETIC)*
 - **Spatial routing** on real 10x Human Lymph Node Visium: 16% "bypass-required" spots, per-spot
   S³ stability. *(extended; F9, F10)* Plus glioblastoma spatial stability. *(core; `results/glioblastoma/`)*
-- **Single-cell layer (van Galen AML atlas, 3,434 malignant cells):** monocytic malignant cells
-  occupy a distinct **MCL-1-high, guardian-dependent** state (MCL1 p=8×10⁻⁶⁴; guardian dependence
-  0.67 vs 0.25, p=1×10⁻⁶⁹) with **identical executioner availability** — a single-cell mechanism
-  for the monocytic venetoclax-resistance signature, in the exact axis the framework scores.
-  *(extended; F_singlecell)* **The strongest positive result — independently recovers known
-  MCL1-driven monocytic resistance biology at single-cell resolution.**
+- **Single-cell layer (van Galen AML atlas, 3,434 malignant cells from 6 donors) — descriptive:**
+  monocytic malignant cells tend toward higher guardian dependence than other malignant cells
+  (higher in 4/5 evaluable donors, 1 tie; exact donor-level Wilcoxon p=0.125; MCL1 higher in 3/5,
+  p=0.25). Earlier versions reported cell-level p-values (p≈10⁻⁶⁴–10⁻⁶⁹) that treated cells from
+  the same patient as independent; those are **withdrawn**. Executioner medians are identical
+  within donors, likely single-cell dropout. Consistent with, but not evidence for, MCL1-driven
+  monocytic resistance. *(extended; F_singlecell; `outputs/tables/SC_donor_level_summary.csv`)*
 - **Prognostic layer (BeatAML, n=649):** the mechanistic score is a drug-response axis, **not** an
   independent prognostic marker — the crude executioner-survival signal (HR 0.86, p=0.004) is
   confounded and null after ELN2017/age adjustment. *(extended; F_survival — honest rigor)*
