@@ -5,7 +5,7 @@ The dependency-free result-manifest checker and its example commands are documen
 This supplement reproduces the paired ablation and the pooled-cell and donor-level analyses. It also redraws the manuscript figure. All inputs are processed tables. After installing the Python dependencies, the audit runs offline on a laptop.
 
 From the repository root, run the verifier. It checks the manifest examples, compares
-the regenerated numerical outputs to the saved results, and redraws the ablation figure.
+the regenerated numerical outputs to the saved results, and redraws the original sample-level ablation figure. The current manuscript reports patient-cluster intervals for Beat AML.
 
 ```sh
 python -m pip install -r paper/trust2027/requirements.txt
@@ -26,6 +26,24 @@ python paper/trust2027/make_figures.py "$audit_dir/figures" "$audit_dir"
 The package includes the expected JSON outputs under `paper/trust2027/audit/`. The ablation should recover paired differences of approximately −0.155 in DepMap and −0.032 in Beat AML. The pooled-cell test should recover *p* = 1.41 × 10⁻⁶⁹ and serves only to reproduce the original analysis. The donor analysis should recover four positive differences and one tie at the guardian-dependence endpoint, with a two-sided exact Wilcoxon *p* = 0.125 after removing the tie. Varying the minimum cells per group per donor across 1, 5, 10, and 20 should recover *p* values of 0.0625, 0.125, 0.125, and 0.125. The median guardian-rank difference after omitting each eligible donor ranges from 0.159 to 0.278.
 
 The exploratory aggregation check compares the arithmetic mean and the minimum of the same ranked components against the guardian-only score, using 10,000 paired resamples. Both alternatives lower the point estimate in both cohorts, while only the DepMap minimum comparison has a 95% interval wholly below zero. This comparison does not vary the component definitions.
+
+## Beat AML patient grouping
+
+The [public Beat AML 2 sample workbook](https://biodev.github.io/BeatAML2/) maps all 367
+analysis samples to 338 coded patients. The script checks that the two patient-ID columns
+give the same groups. It uses 10,000 patient-cluster resamples, and repeats the correlations
+after collapsing every score and response to a within-patient median. It writes aggregate
+results only. Download the pinned workbook separately:
+
+```sh
+curl -fsSL https://media.githubusercontent.com/media/biodev/beataml2.0_data/6e403e142469dfb8ab20af0a4e6bf0fdaaf474e8/beataml_waves1to4_sample_mapping.xlsx -o /tmp/beataml_sample_map.xlsx
+python paper/trust2027/verify_audit.py --beataml-map /tmp/beataml_sample_map.xlsx
+```
+
+Workbook SHA-256: `5581140cedd3348ec78bed878c27aa12c9538a5fab115324b91ca56aa138f0fc`.
+The expected cluster-bootstrap results are in `audit/beataml_patient_audit.json`.
+The sample-level Beat AML intervals in the original ablation and aggregation JSON files
+are retained for comparison. Use the patient-cluster intervals in the current manuscript.
 
 The package starts from processed inputs. Raw-data acquisition and preprocessing are outside its scope.
 

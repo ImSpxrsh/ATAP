@@ -37,6 +37,7 @@ def run(script, *args, status=0, diagnostic=""):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sleepstudy", type=Path, help="optional external CSV")
+    parser.add_argument("--beataml-map", type=Path, help="public Beat AML sample-ID workbook")
     args = parser.parse_args()
     examples = ROOT / "examples"
     run("check_manifest.py", examples / "atap_corrected.json")
@@ -55,6 +56,13 @@ def main():
             ("audit_aggregation.py", "aggregation_audit.json"),
         ):
             run(script, ROOT.parents[1], out)
+            expected = json.loads((ROOT / "audit" / name).read_text())
+            actual = json.loads((out / name).read_text())
+            compare(expected, actual, name)
+            print(f"Verified {name}", flush=True)
+        if args.beataml_map:
+            name = "beataml_patient_audit.json"
+            run("audit_beataml_patients.py", ROOT.parents[1], out, "--sample-map", args.beataml_map)
             expected = json.loads((ROOT / "audit" / name).read_text())
             actual = json.loads((out / name).read_text())
             compare(expected, actual, name)

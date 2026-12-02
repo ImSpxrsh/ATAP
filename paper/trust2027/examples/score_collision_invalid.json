@@ -33,17 +33,6 @@
       "table": "../../../outputs/tables/TIPPING_points_depmap.csv"
     },
     {
-      "id": "beataml-ablation",
-      "score_id": "ATAP-S-v1",
-      "score_orientation": "higher scores mark stronger guardian expression and weaker executioner expression",
-      "outcome": "ex vivo venetoclax AUC",
-      "outcome_orientation": "higher means greater resistance",
-      "analysis_unit": "RNA-seq sample",
-      "dependence": "independent",
-      "group_key": "rnaseq_sample",
-      "table": "../../../outputs/tables/TIPPING_points_beataml.csv"
-    },
-    {
       "id": "single-cell-comparison",
       "score_id": "guardian-G-v1",
       "score_orientation": "higher scores mark higher expression",

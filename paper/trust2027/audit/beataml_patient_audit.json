@@ -1,0 +1,85 @@
+{
+  "seed": 20261204,
+  "n_resamples": 10000,
+  "n_samples": 367,
+  "n_patients": 338,
+  "samples_per_patient": {
+    "1": 315,
+    "2": 17,
+    "3": 6
+  },
+  "estimates": {
+    "guardian_rho": {
+      "sample_rho_or_difference": 0.26538581692070096,
+      "patient_cluster_ci95": [
+        0.16831233198466158,
+        0.361356704665438
+      ],
+      "patient_median_rho_or_difference": 0.26324567222034545
+    },
+    "executioner_rho": {
+      "sample_rho_or_difference": 0.007696634518867692,
+      "patient_cluster_ci95": [
+        -0.09808894030245724,
+        0.11302762140942073
+      ],
+      "patient_median_rho_or_difference": 0.004877803577507762
+    },
+    "geometric_rho": {
+      "sample_rho_or_difference": 0.2330943773041126,
+      "patient_cluster_ci95": [
+        0.1330822066878694,
+        0.33008565344991475
+      ],
+      "patient_median_rho_or_difference": 0.2319834404535843
+    },
+    "arithmetic_rho": {
+      "sample_rho_or_difference": 0.20359278675120737,
+      "patient_cluster_ci95": [
+        0.10118908118018267,
+        0.3036287191353293
+      ],
+      "patient_median_rho_or_difference": 0.20194003020361115
+    },
+    "minimum_rho": {
+      "sample_rho_or_difference": 0.22667807911879487,
+      "patient_cluster_ci95": [
+        0.12602151467879272,
+        0.322962866803232
+      ],
+      "patient_median_rho_or_difference": 0.23040416716175047
+    },
+    "geometric_minus_guardian": {
+      "sample_rho_or_difference": -0.03229143961658837,
+      "patient_cluster_ci95": [
+        -0.11467123789466106,
+        0.05150002940132936
+      ],
+      "patient_median_rho_or_difference": -0.031262231766761156
+    },
+    "arithmetic_minus_guardian": {
+      "sample_rho_or_difference": -0.061793030169493585,
+      "patient_cluster_ci95": [
+        -0.13845688394988737,
+        0.016934552827111825
+      ],
+      "patient_median_rho_or_difference": -0.0613056420167343
+    },
+    "minimum_minus_guardian": {
+      "sample_rho_or_difference": -0.03870773780190609,
+      "patient_cluster_ci95": [
+        -0.12839967566228896,
+        0.052313693981661344
+      ],
+      "patient_median_rho_or_difference": -0.03284150505859498
+    },
+    "partial_executioner_rho": {
+      "sample_rho_or_difference": 0.022248567052383598,
+      "patient_cluster_ci95": [
+        -0.08461437605113871,
+        0.12748467521883886
+      ],
+      "patient_median_rho_or_difference": 0.02883737861381774
+    }
+  }
+}
