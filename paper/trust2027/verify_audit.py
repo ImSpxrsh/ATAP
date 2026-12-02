@@ -38,7 +38,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sleepstudy", type=Path, help="optional external CSV")
     parser.add_argument("--beataml-map", type=Path, help="public Beat AML sample-ID workbook")
+    parser.add_argument("--dietox", type=Path, help="pinned public dietox CSV for invariance tests")
     args = parser.parse_args()
+    if args.dietox and not args.beataml_map:
+        parser.error("--dietox requires --beataml-map")
     examples = ROOT / "examples"
     run("check_manifest.py", examples / "atap_corrected.json")
     for name, diagnostic in (
@@ -63,6 +66,14 @@ def main():
         if args.beataml_map:
             name = "beataml_patient_audit.json"
             run("audit_beataml_patients.py", ROOT.parents[1], out, "--sample-map", args.beataml_map)
+            expected = json.loads((ROOT / "audit" / name).read_text())
+            actual = json.loads((out / name).read_text())
+            compare(expected, actual, name)
+            print(f"Verified {name}", flush=True)
+        if args.dietox:
+            name = "invariance_audit.json"
+            run("audit_invariance.py", ROOT.parents[1], out / name,
+                "--beataml-map", args.beataml_map, "--dietox", args.dietox)
             expected = json.loads((ROOT / "audit" / name).read_text())
             actual = json.loads((out / name).read_text())
             compare(expected, actual, name)

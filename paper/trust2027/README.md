@@ -62,3 +62,27 @@ are retained for comparison. Use the patient-cluster intervals in the current ma
 The package starts from processed inputs. Raw-data acquisition and preprocessing are outside its scope.
 
 Tested with Python 3.14.3 and the package versions below.
+
+## Executable invariance tests
+
+The tests rerun three analysis adapters after copying every row four times with
+its original unit label. The Beat AML adapter is also run after reversing the
+numeric score encoding and its polarity declaration together. The `dietox`
+adapter uses the public Weight-on-Time example data with OLS and uncorrected
+pig-cluster sandwich uncertainty. It is an independent dataset and a new adapter,
+not a reproduction of the published mixed model.
+
+The benchmark includes controlled errors in the analysis or its declarations and
+valid controls using original or renamed unit IDs. The numerical replay baseline
+compares two fresh runs of the same candidate with fixed inputs and seeds.
+The manifest runs on the candidate declarations. The reference checks compare
+the partition actually used and the canonical score actually consumed against
+independently specified expectations. Reported counts apply only to these fixtures.
+
+Download the pinned CSV, with SHA-256
+`4d32f92a38aa031b20319dfd959f2503ca261ad6938060cdb809e7a679b2ba88`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/geepack/dietox.csv -o /tmp/dietox.csv
+python paper/trust2027/verify_audit.py --beataml-map /path/to/beataml_waves1to4_sample_mapping.xlsx --dietox /tmp/dietox.csv
+```
