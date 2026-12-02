@@ -1,0 +1,444 @@
+{
+  "bootstrap_draws": 1000,
+  "datasets": {
+    "single_cell": [
+      {
+        "case": "reference",
+        "injected_fault": false,
+        "reported": [
+          0.2189499589827727,
+          0.125
+        ],
+        "four_copies": [
+          0.2189499589827727,
+          0.125
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "renamed_units",
+        "injected_fault": false,
+        "reported": [
+          0.2189499589827727,
+          0.125
+        ],
+        "four_copies": [
+          0.2189499589827727,
+          0.125
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "row_independence",
+        "injected_fault": true,
+        "reported": [
+          68.85000952197753
+        ],
+        "four_copies": [
+          271.7223977234319
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": true
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "declared_row_independence",
+        "injected_fault": true,
+        "reported": [
+          68.85000952197753
+        ],
+        "four_copies": [
+          271.7223977234319
+        ],
+        "replay_flag": false,
+        "manifest_flag": true,
+        "behavioral_checks": {
+          "duplicate_rows": true
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      }
+    ],
+    "beat_aml": [
+      {
+        "case": "reference",
+        "injected_fault": false,
+        "reported": [
+          -0.03229143961658837,
+          -0.11589033754007295,
+          0.050889386163318354
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.11589033754007304,
+          0.05088938616331841
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "renamed_units",
+        "injected_fault": false,
+        "reported": [
+          -0.03229143961658837,
+          -0.11589033754007295,
+          0.050889386163318354
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.11589033754007304,
+          0.05088938616331841
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "row_independence",
+        "injected_fault": true,
+        "reported": [
+          -0.03229143961658837,
+          -0.11357742857890818,
+          0.045267419297565475
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.07256399558791914,
+          0.009228442967498359
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": true,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "declared_row_independence",
+        "injected_fault": true,
+        "reported": [
+          -0.03229143961658837,
+          -0.11357742857890818,
+          0.045267419297565475
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.07256399558791914,
+          0.009228442967498359
+        ],
+        "replay_flag": false,
+        "manifest_flag": true,
+        "behavioral_checks": {
+          "duplicate_rows": true,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "undeclared_sign_flip",
+        "injected_fault": true,
+        "reported": [
+          -0.49848019422481354,
+          -0.6678949291382653,
+          -0.3104447660112731
+        ],
+        "four_copies": [
+          -0.4984801942248136,
+          -0.6678949291382652,
+          -0.3104447660112731
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": true
+        }
+      },
+      {
+        "case": "ignore_valid_orientation_encoding",
+        "injected_fault": true,
+        "reported": [
+          -0.03229143961658837,
+          -0.11589033754007295,
+          0.050889386163318354
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.11589033754007304,
+          0.05088938616331841
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": true
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "wrong_orientation_declaration",
+        "injected_fault": true,
+        "reported": [
+          -0.03229143961658837,
+          -0.11589033754007295,
+          0.050889386163318354
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.11589033754007304,
+          0.05088938616331841
+        ],
+        "replay_flag": false,
+        "manifest_flag": true,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "substitute_guardian_score",
+        "injected_fault": true,
+        "reported": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "four_copies": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": true
+        }
+      },
+      {
+        "case": "resample_specimen_instead_of_patient",
+        "injected_fault": true,
+        "reported": [
+          -0.03229143961658837,
+          -0.11357742857890818,
+          0.045267419297565475
+        ],
+        "four_copies": [
+          -0.0322914396165884,
+          -0.11357742857890815,
+          0.0452674192975655
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false,
+          "score_orientation": false
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      }
+    ],
+    "dietox": [
+      {
+        "case": "reference",
+        "injected_fault": false,
+        "reported": [
+          6.946699423128664,
+          0.08017729630859774
+        ],
+        "four_copies": [
+          6.946699423128651,
+          0.0801772963085983
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "renamed_units",
+        "injected_fault": false,
+        "reported": [
+          6.946699423128664,
+          0.08017729630859774
+        ],
+        "four_copies": [
+          6.946699423128651,
+          0.0801772963085983
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false
+        },
+        "reference_checks": {
+          "unit_partition": false,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "row_independence",
+        "injected_fault": true,
+        "reported": [
+          6.946699423128664,
+          0.07095735912480113
+        ],
+        "four_copies": [
+          6.946699423128651,
+          0.035447743344139346
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": true
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "declared_row_independence",
+        "injected_fault": true,
+        "reported": [
+          6.946699423128664,
+          0.07095735912480113
+        ],
+        "four_copies": [
+          6.946699423128651,
+          0.035447743344139346
+        ],
+        "replay_flag": false,
+        "manifest_flag": true,
+        "behavioral_checks": {
+          "duplicate_rows": true
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      },
+      {
+        "case": "cluster_by_row",
+        "injected_fault": true,
+        "reported": [
+          6.946699423128664,
+          0.07048919456125044
+        ],
+        "four_copies": [
+          6.946699423128651,
+          0.0704891945612505
+        ],
+        "replay_flag": false,
+        "manifest_flag": false,
+        "behavioral_checks": {
+          "duplicate_rows": false
+        },
+        "reference_checks": {
+          "unit_partition": true,
+          "canonical_score": false
+        }
+      }
+    ]
+  },
+  "totals": {
+    "replay": {
+      "faults_flagged": 0,
+      "faults_tested": 12,
+      "controls_flagged": 0,
+      "controls_tested": 6
+    },
+    "manifest": {
+      "faults_flagged": 4,
+      "faults_tested": 12,
+      "controls_flagged": 0,
+      "controls_tested": 6
+    },
+    "behavior": {
+      "faults_flagged": 7,
+      "faults_tested": 12,
+      "controls_flagged": 0,
+      "controls_tested": 6
+    },
+    "behavior_and_reference": {
+      "faults_flagged": 11,
+      "faults_tested": 12,
+      "controls_flagged": 0,
+      "controls_tested": 6
+    },
+    "all_checks": {
+      "faults_flagged": 12,
+      "faults_tested": 12,
+      "controls_flagged": 0,
+      "controls_tested": 6
+    }
+  }
+}

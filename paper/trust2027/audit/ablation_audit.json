@@ -1,0 +1,77 @@
+{
+  "seed": 20261201,
+  "n_boot": 10000,
+  "n_perm": 10000,
+  "results": [
+    {
+      "cohort": "depmap",
+      "n": 116,
+      "outcome": "LN_IC50 (GDSC)",
+      "orientation": "higher = more resistant",
+      "guardian_only_rho": 0.49742052050897634,
+      "guardian_only_ci": [
+        0.3497731033993073,
+        0.6219175845518216
+      ],
+      "guardian_only_perm_p": 9.999000099990002e-05,
+      "executioner_only_rho": 0.03178410794602699,
+      "executioner_only_ci": [
+        -0.15256958432690834,
+        0.21266298846185894
+      ],
+      "executioner_only_perm_p": 0.7336266373362663,
+      "combined_S_rho": 0.3422211970937608,
+      "combined_S_ci": [
+        0.15959230676509725,
+        0.5053029593060624
+      ],
+      "combined_S_perm_p": 0.00039996000399960006,
+      "delta_S_minus_G": -0.15519932341521553,
+      "delta_ci": [
+        -0.31011113153611775,
+        -0.010361951707980543
+      ],
+      "share_boot_S_ge_G": 0.0168,
+      "partial_rho_E_given_G": 0.13341176561475848,
+      "partial_ci": [
+        -0.04375758359623312,
+        0.3038122981765225
+      ]
+    },
+    {
+      "cohort": "beataml",
+      "n": 367,
+      "outcome": "ex vivo AUC",
+      "orientation": "higher = more resistant",
+      "guardian_only_rho": 0.26538581692070096,
+      "guardian_only_ci": [
+        0.16818108353670325,
+        0.35817828139700597
+      ],
+      "guardian_only_perm_p": 9.999000099990002e-05,
+      "executioner_only_rho": 0.007696634518867692,
+      "executioner_only_ci": [
+        -0.09617529830689295,
+        0.11151641907776619
+      ],
+      "executioner_only_perm_p": 0.8842115788421158,
+      "combined_S_rho": 0.2330943773041126,
+      "combined_S_ci": [
+        0.1329187775352207,
+        0.33023623274032854
+      ],
+      "combined_S_perm_p": 9.999000099990002e-05,
+      "delta_S_minus_G": -0.03229143961658837,
+      "delta_ci": [
+        -0.11353884009196054,
+        0.050009196580042006
+      ],
+      "share_boot_S_ge_G": 0.2158,
+      "partial_rho_E_given_G": 0.022248567052383605,
+      "partial_ci": [
+        -0.08119016374121318,
+        0.12459132096181544
+      ]
+    }
+  ]
+}

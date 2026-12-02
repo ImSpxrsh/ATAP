@@ -89,13 +89,14 @@ resistance (DepMap ρ=0.34; Beat AML ρ=0.23) and stratifies subtypes; on real l
 ~16% of spots are "bypass-required" (guardian-dependent yet executioner-low) with quantified
 per-spot stability — reframing executioner availability as a spatial routing question.
 
-**3.6 Single-cell resolution (van Galen AML atlas).** Across 3,434 malignant cells from 8 AML
-patients, monocytic malignant cells occupy a distinct region of the guardian/executioner plane:
-markedly higher MCL-1 (median 1.45 vs 0.0, p=8×10⁻⁶⁴) and guardian dependence (0.67 vs 0.25,
-p=1×10⁻⁶⁹) than primitive (HSC/Prog/GMP-like) cells, with **identical** executioner availability
-(p=0.84). This provides a single-cell mechanism for the monocytic venetoclax-resistance signature
-identified in §3.3 — intratumoral heterogeneity concentrated on the guardian (MCL-1) axis — and
-independently recovers established monocytic-resistance biology.
+**3.6 Single-cell resolution (van Galen AML atlas) — descriptive.** The 3,434 malignant cells come
+from 6 donors, so the donor (not the cell) is the unit of inference. Monocytic malignant cells had
+higher median guardian dependence than other malignant cells in 4 of 5 evaluable donors (1 tie;
+exact Wilcoxon p=0.125) and higher MCL-1 in 3 of 5 (p=0.25). Executioner-availability medians were
+identical within every donor, likely reflecting single-cell dropout. An earlier version of this
+section reported cell-level p-values (p≈10⁻⁶⁴–10⁻⁶⁹) that treated cells as independent; those
+are withdrawn. The pattern is consistent with the monocytic venetoclax-resistance signature in
+§3.3 but does not establish it.
 
 **3.7 Prognostic layer (Beat AML, n=649).** The mechanistic score is not an independent
 prognostic marker: a crude executioner-availability survival association (HR 0.86, p=0.004) is

@@ -1,0 +1,195 @@
+{
+  "n_cells_malignant": 3434,
+  "n_donors_malignant": 6,
+  "features": {
+    "guardian_dependence": {
+      "donors": [
+        {
+          "donor": "AML1012-D0",
+          "n_mono": 310,
+          "n_other": 546,
+          "delta_median": 0.09844134536505333
+        },
+        {
+          "donor": "AML210A-D0",
+          "n_mono": 233,
+          "n_other": 231,
+          "delta_median": 0.39360131255127156
+        },
+        {
+          "donor": "AML328-D0",
+          "n_mono": 215,
+          "n_other": 478,
+          "delta_median": 0.33716160787530763
+        },
+        {
+          "donor": "AML329-D0",
+          "n_mono": 18,
+          "n_other": 235,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML419A-D0",
+          "n_mono": 581,
+          "n_other": 487,
+          "delta_median": 0.2189499589827727
+        }
+      ],
+      "n_donors": 5,
+      "n_positive": 4,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.125
+    },
+    "MCL1": {
+      "donors": [
+        {
+          "donor": "AML1012-D0",
+          "n_mono": 310,
+          "n_other": 546,
+          "delta_median": 1.42279608646195
+        },
+        {
+          "donor": "AML210A-D0",
+          "n_mono": 233,
+          "n_other": 231,
+          "delta_median": 1.2121545399087863
+        },
+        {
+          "donor": "AML328-D0",
+          "n_mono": 215,
+          "n_other": 478,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML329-D0",
+          "n_mono": 18,
+          "n_other": 235,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML419A-D0",
+          "n_mono": 581,
+          "n_other": 487,
+          "delta_median": 1.6558038329920262
+        }
+      ],
+      "n_donors": 5,
+      "n_positive": 3,
+      "n_zero": 2,
+      "wilcoxon_exact_p_nonzero": 0.25
+    },
+    "executioner_availability": {
+      "donors": [
+        {
+          "donor": "AML1012-D0",
+          "n_mono": 310,
+          "n_other": 546,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML210A-D0",
+          "n_mono": 233,
+          "n_other": 231,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML328-D0",
+          "n_mono": 215,
+          "n_other": 478,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML329-D0",
+          "n_mono": 18,
+          "n_other": 235,
+          "delta_median": 0.0
+        },
+        {
+          "donor": "AML419A-D0",
+          "n_mono": 581,
+          "n_other": 487,
+          "delta_median": 0.0
+        }
+      ],
+      "n_donors": 5,
+      "n_positive": 0,
+      "n_zero": 5,
+      "wilcoxon_exact_p_nonzero": null
+    }
+  },
+  "original_test_runtime_check": {
+    "blocked": true,
+    "diagnostic": "6 repeated grouping IDs in independent rows"
+  },
+  "original_cell_level_guardian_test": {
+    "U": 1885532.5,
+    "p": 1.412506574845633e-69,
+    "interpretation": "Reproduction only. The test treats clustered cells as independent."
+  },
+  "guardian_donor_threshold_sensitivity": [
+    {
+      "min_cells_per_group": 1,
+      "n_donors": 6,
+      "n_positive": 5,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.0625
+    },
+    {
+      "min_cells_per_group": 5,
+      "n_donors": 5,
+      "n_positive": 4,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.125
+    },
+    {
+      "min_cells_per_group": 10,
+      "n_donors": 5,
+      "n_positive": 4,
+      "n_zero": 1,
+      "wilcoxon_exact_p_nonzero": 0.125
+    },
+    {
+      "min_cells_per_group": 20,
+      "n_donors": 4,
+      "n_positive": 4,
+      "n_zero": 0,
+      "wilcoxon_exact_p_nonzero": 0.125
+    }
+  ],
+  "guardian_leave_one_donor_out_median_range": [
+    0.15869565217391302,
+    0.27805578342904014
+  ],
+  "guardian_mixed_model": [
+    {
+      "min_cells_per_group": 1,
+      "n_cells": 3434,
+      "n_donors": 6,
+      "fits": {
+        "lbfgs": {
+          "monocytic_coefficient": 0.1187,
+          "boundary_warning": true
+        },
+        "powell": {
+          "monocytic_coefficient": 0.1187,
+          "boundary_warning": true
+        }
+      }
+    },
+    {
+      "min_cells_per_group": 10,
+      "n_cells": 3334,
+      "n_donors": 5,
+      "fits": {
+        "lbfgs": {
+          "monocytic_coefficient": 0.1144,
+          "boundary_warning": true
+        },
+        "powell": {
+          "monocytic_coefficient": 0.1144,
+          "boundary_warning": true
+        }
+      }
+    }
+  ]
+}

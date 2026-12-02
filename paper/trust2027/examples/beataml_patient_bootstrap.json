@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "scores": [
+    {
+      "id": "ATAP-S-v1",
+      "label": "Composite expression score",
+      "definition": "sqrt(G * E) on within-cohort ranks",
+      "orientation": "higher indicates stronger guardian and weaker executioner expression"
+    }
+  ],
+  "results": [
+    {
+      "id": "beataml-paired-difference",
+      "score_id": "ATAP-S-v1",
+      "score_orientation": "higher indicates stronger guardian and weaker executioner expression",
+      "outcome": "venetoclax ex vivo AUC",
+      "outcome_orientation": "higher indicates greater resistance",
+      "table": "beataml_joined.csv",
+      "row_key": "specimen_id",
+      "group_key": "patient_id",
+      "analysis_unit": "patient",
+      "dependence": "grouped",
+      "grouping_method": "paired cluster bootstrap"
+    }
+  ]
+}

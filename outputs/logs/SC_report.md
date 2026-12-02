@@ -15,7 +15,9 @@
 | T | 536 | 0.45 | 0.40 | 0.46 | 0.47 | 0.241 |
 | HSC | 130 | 0.69 | 0.13 | 0.45 | 0.47 | 0.239 |
 
-## Crux test — monocytic vs primitive MALIGNANT cells (n_mono=1,359, n_prim=2,075)
+## Cell-level summary — monocytic vs other MALIGNANT cells (n_mono=1,359, n_other=2,075)
+Descriptive only: these Mann-Whitney p-values treat cells as independent and overstate the evidence. Use the donor-level test below for inference.
+
 | feature | monocytic median | primitive median | p |
 |---------|------------------|------------------|---|
 | MCL1 | 1.454 | 0.000 | 8.40e-64 |
@@ -24,15 +26,26 @@
 | executioner_availability | 0.451 | 0.451 | 8.43e-01 |
 | bypass_score | 0.337 | 0.138 | 6.81e-41 |
 
-## Per-patient robustness (not driven by one sample)
-- Monocytic > primitive guardian dependence in **4/5 patients** (direction), significant (p<0.05) in **4/5**.
+## Donor-level test (unit of inference = donor; 6 donors contribute malignant cells, donors with >=10 cells per group evaluable)
+Per-donor difference of medians (monocytic − other malignant); exact two-sided Wilcoxon signed-rank across donors on non-zero differences.
 
-| sample | n_mono | n_prim | Δ guardian (mono−prim) | p |
-|--------|--------|--------|------------------------|---|
+| feature | evaluable donors | higher | equal | lower | exact p |
+|---------|------------------|--------|-------|-------|---------|
+| guardian_dependence | 5 | 4 | 1 | 0 | 0.125 |
+| MCL1 | 5 | 3 | 2 | 0 | 0.25 |
+| BCL2 | 5 | 0 | 5 | 0 | nan |
+| executioner_availability | 5 | 0 | 5 | 0 | nan |
+| bypass_score | 5 | 3 | 2 | 0 | 0.25 |
+
+**Reading:** monocytic malignant cells tend to show higher guardian dependence, but with this few donors no comparison reaches significance at the donor level; the pattern is descriptive and hypothesis-generating. Executioner-availability medians are identical within donors, consistent with single-cell dropout of BAX/BAK1 rather than evidence of equal executioner function. Expression-based cell-state map; no efficacy claim.
+
+## Within-donor descriptive table (guardian dependence)
+Cell-level p within each donor; descriptive only.
+
+| sample | n_mono | n_other | Δ guardian (mono−other) | cell-level p |
+|--------|--------|---------|-------------------------|--------------|
 | AML1012-D0 | 310 | 546 | +0.098 | 3.97e-04 |
 | AML210A-D0 | 233 | 231 | +0.394 | 1.10e-09 |
 | AML328-D0 | 215 | 478 | +0.337 | 1.68e-14 |
 | AML329-D0 | 18 | 235 | +0.000 | 2.56e-01 |
 | AML419A-D0 | 581 | 487 | +0.219 | 4.79e-35 |
-
-**Reading:** if monocytic malignant cells sit in a distinct region of the guardian/executioner plane (e.g., higher MCL-1 / lower BCL-2 dependence), that is a single-cell mechanism for the monocytic venetoclax-resistance signature our bulk discrimination battery flagged — intratumoral heterogeneity in the exact axis the framework scores. Expression-based cell-state map; no efficacy claim.

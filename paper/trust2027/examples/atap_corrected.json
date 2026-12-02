@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "scores": [
+    {
+      "id": "ATAP-S-v1",
+      "label": "ATAP expression score",
+      "definition": "sqrt(G * E) on within-cohort expression ranks",
+      "orientation": "higher scores mark stronger guardian expression and weaker executioner expression"
+    },
+    {
+      "id": "guardian-G-v1",
+      "label": "Guardian expression rank",
+      "definition": "Percentile rank of maximum measured guardian expression",
+      "orientation": "higher scores mark higher expression"
+    }
+  ],
+  "results": [
+    {
+      "id": "depmap-ablation",
+      "score_id": "ATAP-S-v1",
+      "score_orientation": "higher scores mark stronger guardian expression and weaker executioner expression",
+      "outcome": "venetoclax log IC50",
+      "outcome_orientation": "higher means greater resistance",
+      "analysis_unit": "cell line",
+      "dependence": "independent",
+      "group_key": "ModelID",
+      "table": "../../../outputs/tables/TIPPING_points_depmap.csv"
+    },
+    {
+      "id": "single-cell-comparison",
+      "score_id": "guardian-G-v1",
+      "score_orientation": "higher scores mark higher expression",
+      "outcome": "monocytic versus other malignant cells",
+      "outcome_orientation": "positive difference favors higher rank in monocytic cells",
+      "analysis_unit": "donor",
+      "dependence": "grouped",
+      "group_key": "sample",
+      "table": "../../../outputs/tables/SC_cells.csv",
+      "grouping_method": "Filter malignant cells, compare within-donor medians, then summarize one difference per eligible donor.",
+      "where": {
+        "malignant": "True"
+      }
+    }
+  ]
+}

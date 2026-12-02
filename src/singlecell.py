@@ -5,15 +5,24 @@ Data: van Galen et al., Cell 2019, GSE116256 — scRNA-seq AML atlas with per-ce
 cell-state annotations (HSC-like, GMP-like, ProMono-like, Mono-like, …). The digital
 expression matrices (.dem) + annotations (.anno) are public on GEO.
 
-Why this is the exciting, POSITIVE result the project needed: our discrimination battery
-found a monocytic-differentiation signature dominates venetoclax resistance (a confounder).
-Single-cell resolution lets us turn that confounder into a mechanism — showing that
-monocytic malignant cells occupy a DISTINCT region of the guardian/executioner plane
-(the "bypass-required" / MCL-1-leaning state), i.e. intratumoral heterogeneity in exactly the
-axis our framework scores. This extends the spatial routing idea to single cells.
+Question: do monocytic malignant cells sit in a different region of the guardian/executioner
+plane than other malignant cells? Our bulk discrimination battery found a monocytic signature
+dominates venetoclax resistance, so a guardian (MCL-1) shift in monocytic cells would be a
+plausible cell-level mechanism.
+
+Unit of inference: the DONOR, not the cell. Cells from one patient are not independent, so a
+test over pooled cells (Mann-Whitney on ~3,400 cells) overstates the evidence. Inference here
+uses per-donor medians and an exact Wilcoxon signed-rank test across donors (`donor_level`).
+The pooled cell-level test is kept only as a descriptive summary. With 5 evaluable donors the
+smallest attainable two-sided p is 0.0625, so this layer is descriptive / hypothesis-generating.
 
 Honest scope: expression-based cell states; a per-cell susceptibility MAP, not efficacy.
 Runs on a subset of diagnosis (D0) AML samples for tractability (labelled).
+
+Usage:
+  python src/singlecell.py               full run from raw GEO files (data/raw/scrna/extract)
+  python src/singlecell.py --donor-only  recompute the donor-level test from the committed
+                                         outputs/tables/SC_cells.csv (no raw data needed)
 """
 from __future__ import annotations
 import glob, gzip
@@ -21,7 +30,7 @@ from pathlib import Path
 import warnings
 import numpy as np
 import pandas as pd
-from scipy.stats import mannwhitneyu
+from scipy.stats import mannwhitneyu, wilcoxon
 import yaml
 
 warnings.filterwarnings("ignore")
@@ -35,6 +44,66 @@ GUARDIANS = ["BCL2", "MCL1", "BCL2A1", "BCL2L1"]
 EXEC = ["BAX", "BAK1"]
 PANEL = GUARDIANS + EXEC + ["PMAIP1", "BCL2L11"]
 N_SAMPLES = 8  # diagnosis (D0) AML samples to pool (tractable, labelled)
+DONOR_FEATURES = ["guardian_dependence", "MCL1", "BCL2", "executioner_availability", "bypass_score"]
+MIN_CELLS = 10  # per group, per donor, for a donor to be evaluable
+
+
+def donor_level(mal: pd.DataFrame, features=DONOR_FEATURES, min_cells: int = MIN_CELLS):
+    """Donor-level comparison of monocytic vs other malignant cells.
+
+    For each donor with >= min_cells cells in both groups, take the difference of group medians.
+    Across donors, run an exact two-sided Wilcoxon signed-rank test on the non-zero differences.
+    Returns (per_donor DataFrame, summary DataFrame indexed by feature)."""
+    per, summ = [], []
+    for feat in features:
+        if feat not in mal.columns:
+            continue
+        deltas = []
+        for s, sub in mal.groupby("sample"):
+            mo = sub[sub["monocytic"].astype(bool)][feat]
+            ot = sub[~sub["monocytic"].astype(bool)][feat]
+            if len(mo) >= min_cells and len(ot) >= min_cells:
+                d = float(mo.median() - ot.median())
+                deltas.append(d)
+                per.append({"feature": feat, "donor": s, "n_mono": len(mo), "n_other": len(ot),
+                            "mono_median": float(mo.median()), "other_median": float(ot.median()),
+                            "delta_median": d})
+        nz = [d for d in deltas if d != 0]
+        p = float(wilcoxon(nz, alternative="two-sided", method="exact").pvalue) if nz else float("nan")
+        summ.append({"feature": feat, "n_donors": len(deltas),
+                     "n_higher": sum(d > 0 for d in deltas), "n_equal": sum(d == 0 for d in deltas),
+                     "n_lower": sum(d < 0 for d in deltas), "wilcoxon_exact_p": p})
+    return pd.DataFrame(per), pd.DataFrame(summ).set_index("feature")
+
+
+def donor_report_lines(mal: pd.DataFrame, summ: pd.DataFrame) -> list[str]:
+    lines = [f"## Donor-level test (unit of inference = donor; {mal['sample'].nunique()} donors "
+             f"contribute malignant cells, donors with >={MIN_CELLS} cells per group evaluable)",
+             "Per-donor difference of medians (monocytic − other malignant); exact two-sided "
+             "Wilcoxon signed-rank across donors on non-zero differences.", "",
+             "| feature | evaluable donors | higher | equal | lower | exact p |",
+             "|---------|------------------|--------|-------|-------|---------|"]
+    for f, r in summ.iterrows():
+        lines.append(f"| {f} | {int(r['n_donors'])} | {int(r['n_higher'])} | {int(r['n_equal'])} | "
+                     f"{int(r['n_lower'])} | {r['wilcoxon_exact_p']:.3g} |")
+    lines += ["", "**Reading:** monocytic malignant cells tend to show higher guardian dependence, "
+              "but with this few donors no comparison reaches significance at the donor level; the "
+              "pattern is descriptive and hypothesis-generating. Executioner-availability medians are "
+              "identical within donors, consistent with single-cell dropout of BAX/BAK1 rather than "
+              "evidence of equal executioner function. Expression-based cell-state map; no efficacy claim."]
+    return lines
+
+
+def run_donor_only():
+    """Recompute the donor-level test from the committed SC_cells.csv (no raw data)."""
+    cells = pd.read_csv(TABLES / "SC_cells.csv", index_col=0)
+    mal = cells[cells["malignant"].astype(bool)]
+    per, summ = donor_level(mal)
+    per.to_csv(TABLES / "SC_donor_level.csv", index=False)
+    summ.to_csv(TABLES / "SC_donor_level_summary.csv")
+    lines = donor_report_lines(mal, summ)
+    print("\n".join(lines))
+    return per, summ
 
 
 def _load_sample(dem_path: Path, anno_path: Path) -> pd.DataFrame | None:
@@ -95,7 +164,8 @@ def run():
         "executioner_availability", "bypass_score", "MCL1", "BCL2", "BAX"]].to_csv(
         TABLES / "SC_cells.csv")
 
-    # crux test: monocytic vs non-monocytic MALIGNANT cells
+    # descriptive cell-level summary: monocytic vs non-monocytic MALIGNANT cells.
+    # These p-values treat cells as independent and are NOT used for inference (see donor_level).
     mal = df[df["malignant"]]
     mono = mal[mal["monocytic"]]
     prim = mal[~mal["monocytic"]]
@@ -107,7 +177,7 @@ def run():
                            "prim_median": float(prim[feat].median()), "p": float(p)}
     pd.DataFrame(tests).T.to_csv(TABLES / "SC_mono_vs_primitive.csv")
 
-    # --- per-patient robustness: does mono>primitive guardian dependence hold in EACH patient? ---
+    # --- within-donor descriptive table (cell-level p within each donor; not used for inference) ---
     per = []
     for s, sub in mal.groupby("sample"):
         mo = sub[sub["monocytic"]]; pr = sub[~sub["monocytic"]]
@@ -120,7 +190,9 @@ def run():
                         "p": float(p)})
     per_df = pd.DataFrame(per)
     per_df.to_csv(TABLES / "SC_per_patient.csv", index=False)
-    n_pos = int((per_df["delta"] > 0).sum()); n_sig = int((per_df["p"] < 0.05).sum())
+    donor_per, donor_summ = donor_level(mal)
+    donor_per.to_csv(TABLES / "SC_donor_level.csv", index=False)
+    donor_summ.to_csv(TABLES / "SC_donor_level_summary.csv")
 
     lines = ["# Single-cell layer — guardian/executioner state across AML cell states",
              f"(van Galen 2019, GSE116256; pooled {df['sample'].nunique()} diagnosis samples, "
@@ -131,29 +203,30 @@ def run():
     for ctn, r in agg.head(10).iterrows():
         lines.append(f"| {ctn} | {int(r['n'])} | {r['MCL1']:.2f} | {r['BCL2']:.2f} | "
                      f"{r['guardian']:.2f} | {r['exec_avail']:.2f} | {r['bypass']:.3f} |")
-    lines += ["", f"## Crux test — monocytic vs primitive MALIGNANT cells "
-              f"(n_mono={len(mono):,}, n_prim={len(prim):,})",
+    lines += ["", f"## Cell-level summary — monocytic vs other MALIGNANT cells "
+              f"(n_mono={len(mono):,}, n_other={len(prim):,})",
+              "Descriptive only: these Mann-Whitney p-values treat cells as independent and "
+              "overstate the evidence. Use the donor-level test below for inference.", "",
               "| feature | monocytic median | primitive median | p |",
               "|---------|------------------|------------------|---|"]
     for f, t in tests.items():
         lines.append(f"| {f} | {t['mono_median']:.3f} | {t['prim_median']:.3f} | {t['p']:.2e} |")
-    lines += ["", f"## Per-patient robustness (not driven by one sample)",
-              f"- Monocytic > primitive guardian dependence in **{n_pos}/{len(per_df)} patients** "
-              f"(direction), significant (p<0.05) in **{n_sig}/{len(per_df)}**.",
-              "", "| sample | n_mono | n_prim | Δ guardian (mono−prim) | p |",
-              "|--------|--------|--------|------------------------|---|"]
+    lines += [""] + donor_report_lines(mal, donor_summ)
+    lines += ["", "## Within-donor descriptive table (guardian dependence)",
+              "Cell-level p within each donor; descriptive only.", "",
+              "| sample | n_mono | n_other | Δ guardian (mono−other) | cell-level p |",
+              "|--------|--------|---------|-------------------------|--------------|"]
     for _, r in per_df.iterrows():
         lines.append(f"| {r['sample']} | {int(r['n_mono'])} | {int(r['n_prim'])} | "
                      f"{r['delta']:+.3f} | {r['p']:.2e} |")
-    lines += ["", "**Reading:** if monocytic malignant cells sit in a distinct region of the "
-              "guardian/executioner plane (e.g., higher MCL-1 / lower BCL-2 dependence), that is "
-              "a single-cell mechanism for the monocytic venetoclax-resistance signature our "
-              "bulk discrimination battery flagged — intratumoral heterogeneity in the exact "
-              "axis the framework scores. Expression-based cell-state map; no efficacy claim."]
     (LOGS / "SC_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     return agg, tests
 
 
 if __name__ == "__main__":
-    run()
+    import sys
+    if "--donor-only" in sys.argv:
+        run_donor_only()
+    else:
+        run()
