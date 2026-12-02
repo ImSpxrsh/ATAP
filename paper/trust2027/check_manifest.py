@@ -73,21 +73,34 @@ def check_manifest(path):
             require_text(result, ("grouping_method",), result_id)
 
         group_key = result["group_key"]
+        row_key = result.get("row_key")
+        if row_key is not None:
+            require_text(result, ("row_key",), result_id)
         where = result.get("where", {})
         if not isinstance(where, dict) or any(not isinstance(value, str) for value in where.values()):
             raise ValueError(f"{result_id}: where must map column names to text values")
         table = path.parent / result["table"]
         with table.open(encoding="utf-8-sig", newline="") as stream:
             rows = csv.DictReader(stream)
-            missing = {group_key, *where} - set(rows.fieldnames or ())
+            columns = {group_key, *where}
+            if row_key is not None:
+                columns.add(row_key)
+            missing = columns - set(rows.fieldnames or ())
             if missing:
                 errors.append(f"{result_id}: missing CSV columns {', '.join(sorted(missing))}")
                 continue
-            groups = Counter(
-                (row.get(group_key) or "").strip()
-                for row in rows
-                if all(row.get(column) == value for column, value in where.items())
-            )
+            groups, row_ids = Counter(), Counter()
+            for row in rows:
+                if all(row.get(column) == value for column, value in where.items()):
+                    groups[(row.get(group_key) or "").strip()] += 1
+                    if row_key is not None:
+                        row_ids[(row.get(row_key) or "").strip()] += 1
+        if row_key is not None:
+            if not row_ids or "" in row_ids:
+                errors.append(f"{result_id}: empty table or missing row IDs")
+            repeated_rows = repeated_group_count(row_ids)
+            if repeated_rows:
+                errors.append(f"{result_id}: {repeated_rows} repeated row IDs")
         if not groups or "" in groups:
             errors.append(f"{result_id}: empty table or missing grouping IDs")
         if dependence == "independent":

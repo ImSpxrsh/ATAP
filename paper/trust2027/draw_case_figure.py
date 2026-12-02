@@ -1,54 +1,63 @@
-"""Draw the manuscript figure from the checked audit JSON files."""
-import json
-import sys
+"""Draw the Beat AML specimen multiplicity and row-duplication diagnostic."""
+
+import argparse
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FormatStrFormatter
 
-audit_dir = Path(sys.argv[1])
-output = Path(sys.argv[2])
-donors = json.loads((audit_dir / "singlecell_donor_audit.json").read_text())
-depmap = json.loads((audit_dir / "ablation_audit.json").read_text())["results"][0]
-beataml = json.loads((audit_dir / "beataml_patient_audit.json").read_text())["estimates"]
-assert depmap["cohort"] == "depmap"
+from audit_invariance import Case, beataml_rows, fit_beataml, ordered_rows
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "pdf.fonttype": 42})
-figure, (singlecell, ablation) = plt.subplots(1, 2, figsize=(7.1, 1.58))
-figure.subplots_adjust(left=0.14, right=0.98, top=0.83, bottom=0.27, wspace=0.58)
-for axis in (singlecell, ablation):
-    axis.axvline(0, color="#666666", linewidth=0.8, linestyle="--", zorder=1)
-    axis.spines[["top", "right", "left"]].set_visible(False)
-    axis.tick_params(axis="y", length=0, pad=5)
-    axis.tick_params(axis="x", length=3, pad=3)
-    axis.spines["bottom"].set_color("#888888")
 
-deltas = sorted(row["delta_median"] for row in donors["features"]["guardian_dependence"]["donors"])
-singlecell.scatter(deltas, range(len(deltas)), color="#145579", s=21, zorder=3)
-singlecell.set_yticks(range(len(deltas)), [f"Donor {i}" for i in range(1, len(deltas) + 1)])
-singlecell.set_ylim(len(deltas) - 0.65, -0.35)
-singlecell.set_xlim(-0.035, 0.43)
-singlecell.set_xticks([0, 0.1, 0.2, 0.3, 0.4])
-singlecell.set_xlabel("Within-donor median rank difference")
-singlecell.set_title("(a) Guardian rank by donor", loc="left", fontweight="bold", fontsize=9)
+def draw(repo, workbook, output):
+    rows = ordered_rows(beataml_rows(repo, workbook))
+    four_copies = rows.loc[rows.index.repeat(4)].reset_index(drop=True)
+    patient_counts = rows.groupby("unit").size().value_counts().sort_index()
+    labels = ["Rows, original", "Rows, four copies", "Patients, original", "Patients, four copies"]
+    row_case = Case("row", True, method="row")
+    patient_case = Case("patient", False)
+    runs = [(rows, row_case), (four_copies, row_case),
+            (rows, patient_case), (four_copies, patient_case)]
 
-beataml_delta = beataml["geometric_minus_guardian"]
-contrasts = [
-    (depmap["delta_S_minus_G"], depmap["delta_ci"]),
-    (beataml_delta["sample_rho_or_difference"], beataml_delta["patient_cluster_ci95"]),
-]
-for y, (estimate, (low, high)) in enumerate(contrasts):
-    ablation.errorbar(
-        estimate, y, xerr=[[estimate - low], [high - estimate]],
-        fmt="o", color="#843d26", capsize=3, linewidth=1.1, markersize=4, zorder=3,
-    )
-ablation.set_yticks([0, 1], ["DepMap", "Beat AML"])
-ablation.set_ylim(1.55, -0.55)
-ablation.set_xlim(-0.34, 0.085)
-ablation.set_xticks([-0.3, -0.2, -0.1, 0])
-ablation.xaxis.set_major_formatter(FormatStrFormatter("%.1f"))
-ablation.set_xlabel(r"Paired Spearman $\Delta\rho$ ($S-G$)")
-ablation.set_title("(b) Adding the executioner feature", loc="left", fontweight="bold", fontsize=9)
-figure.savefig(output)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "pdf.fonttype": 42})
+    figure, (counts, intervals) = plt.subplots(1, 2, figsize=(7.1, 1.62))
+    figure.subplots_adjust(left=0.085, right=0.98, top=0.83, bottom=0.27, wspace=0.77)
+    for axis in (counts, intervals):
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.tick_params(axis="x", length=3, pad=3)
+        axis.spines["bottom"].set_color("#888888")
+
+    bars = counts.bar(patient_counts.index, patient_counts.values, color="#145579", width=0.53)
+    counts.bar_label(bars, padding=2)
+    counts.set_ylim(0, 375)
+    counts.set_yticks([0, 100, 200, 300])
+    counts.set_xticks(patient_counts.index)
+    counts.set_ylabel("Patients")
+    counts.set_xlabel("Specimens per patient")
+    counts.set_title("(a) Beat AML specimen multiplicity", loc="left", fontweight="bold", fontsize=9)
+
+    intervals.spines["left"].set_visible(False)
+    intervals.tick_params(axis="y", length=0, pad=4)
+    intervals.axvline(0, color="#666666", linewidth=0.8, linestyle="--", zorder=1)
+    for y, (inputs, case) in enumerate(runs):
+        (point, low, high), _, _ = fit_beataml(inputs, case, 1)
+        color = "#843d26" if case.method == "row" else "#145579"
+        intervals.errorbar(point, y, xerr=[[point - low], [high - point]], fmt="o",
+                           color=color, capsize=3, linewidth=1.1, markersize=4, zorder=3)
+    intervals.set_yticks(range(len(labels)), labels)
+    intervals.set_ylim(3.45, -0.45)
+    intervals.set_xlim(-0.135, 0.065)
+    intervals.set_xticks([-0.12, -0.08, -0.04, 0, 0.04])
+    intervals.set_xlabel(r"Paired Spearman $\Delta\rho$ ($S-G$)")
+    intervals.set_title("(b) Bootstrap after copying rows", loc="left", fontweight="bold", fontsize=9)
+    figure.savefig(output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("workbook", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    draw(args.repo, args.workbook, args.output)

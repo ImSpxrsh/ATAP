@@ -146,6 +146,16 @@ def evaluate(rows, cases, fit, score_reference=False):
     return results
 
 
+def beataml_rows(repo, workbook):
+    aml = join_samples(repo / "outputs/tables" / "TIPPING_points_beataml.csv", workbook)
+    aml["observation"] = aml.rnaseq_sample
+    aml["unit"] = aml.dbgap_subject_id
+    aml["guardian"] = aml.guardian_dependence
+    aml["executioner"] = 1 - aml.executioner_availability
+    aml["score"] = np.sqrt(aml.guardian * aml.executioner)
+    return aml
+
+
 def run(repo, workbook, dietox):
     if hashlib.sha256(dietox.read_bytes()).hexdigest() != DIETOX_SHA256:
         raise ValueError("dietox CSV does not match the pinned public source")
@@ -157,12 +167,7 @@ def run(repo, workbook, dietox):
     original_counts = cells.groupby(["unit", "monocytic"]).size().unstack()
     cells["eligible"] = cells.unit.isin(original_counts.index[(original_counts >= 10).all(axis=1)])
 
-    aml = join_samples(tables / "TIPPING_points_beataml.csv", workbook)
-    aml["observation"] = aml.rnaseq_sample
-    aml["unit"] = aml.dbgap_subject_id
-    aml["guardian"] = aml.guardian_dependence
-    aml["executioner"] = 1 - aml.executioner_availability
-    aml["score"] = np.sqrt(aml.guardian * aml.executioner)
+    aml = beataml_rows(repo, workbook)
 
     pigs = pd.read_csv(dietox).rename(columns={"rownames": "observation", "Pig": "unit"})
     for rows in (cells, aml, pigs):

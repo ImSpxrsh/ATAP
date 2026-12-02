@@ -56,13 +56,17 @@ python paper/trust2027/verify_audit.py --beataml-map /tmp/beataml_sample_map.xls
 
 Workbook SHA-256: `5581140cedd3348ec78bed878c27aa12c9538a5fab115324b91ca56aa138f0fc`.
 The expected cluster-bootstrap results are in `audit/beataml_patient_audit.json`.
-To retain the manuscript comparison figure, run the figure script on the verified
-numerical outputs bundled with the audit. Its two panels show the five donor-level
-median contrasts and the paired DepMap and Beat AML intervals.
+The same command verifies the Beat AML manifest in
+`examples/beataml_patient_bootstrap.json`, including the row key against the joined
+inputs. The temporary CSV with patient and specimen identifiers is removed and is
+not committed. A separate command retains the diagnostic figure:
 
 ```sh
-python paper/trust2027/draw_case_figure.py paper/trust2027/audit /tmp/audit_comparison.pdf
+python paper/trust2027/draw_case_figure.py . /tmp/beataml_sample_map.xlsx /tmp/audit_comparison.pdf
 ```
+
+The figure shows specimen multiplicity and the 1,000-draw bootstrap comparison
+before and after copying each input row four times.
 The sample-level Beat AML intervals in the original ablation and aggregation JSON files
 are retained for comparison. Use the patient-cluster intervals in the current manuscript.
 

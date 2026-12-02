@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +33,28 @@ def run(script, *args, status=0, diagnostic=""):
     )
     if result.returncode != status or diagnostic not in result.stderr:
         raise RuntimeError(f"{script} exited {result.returncode}\n{result.stdout}{result.stderr}")
+
+
+
+def verify_beataml_manifest(repo, workbook, out):
+    from audit_beataml_patients import join_samples
+
+    source = ROOT / "examples" / "beataml_patient_bootstrap.json"
+    manifest = out / source.name
+    shutil.copyfile(source, manifest)
+    joined = join_samples(repo / "outputs/tables/TIPPING_points_beataml.csv", workbook)
+    keys = joined[["rnaseq_sample", "dbgap_subject_id"]].rename(columns={
+        "rnaseq_sample": "specimen_id",
+        "dbgap_subject_id": "patient_id",
+    })
+    joined_file = out / "beataml_joined.csv"
+    keys.to_csv(joined_file, index=False)
+    run("check_manifest.py", manifest)
+    with joined_file.open("a", encoding="utf-8") as stream:
+        keys.iloc[[0]].to_csv(stream, index=False, header=False)
+    run("check_manifest.py", manifest, status=1, diagnostic="repeated row IDs")
+    joined_file.unlink()
+    print("Verified Beat AML patient manifest and duplicate-specimen control", flush=True)
 
 
 def main():
@@ -71,7 +94,8 @@ def main():
             compare(expected, actual, name)
             print(f"Verified {name}", flush=True)
             figure = out / "audit_comparison.pdf"
-            run("draw_case_figure.py", out, figure)
+            verify_beataml_manifest(ROOT.parents[1], args.beataml_map, out)
+            run("draw_case_figure.py", ROOT.parents[1], args.beataml_map, figure)
             if not figure.stat().st_size:
                 raise RuntimeError("Case-study figure is empty")
             print("Regenerated the manuscript comparison figure", flush=True)

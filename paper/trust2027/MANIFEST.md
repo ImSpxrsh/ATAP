@@ -39,3 +39,12 @@ python3 paper/trust2027/sleepstudy_check.py /tmp/sleepstudy.csv
 The pooled-row manifest flags 18 repeated IDs. The grouped manifest and the manifest restricted
 to one day per subject pass the structural check. This example checks the design declarations.
 It does not fit or evaluate a reaction-time model. The source CSV is downloaded separately.
+
+
+The optional `row_key` identifies distinct observations in the processed table.
+The checker requires this column to be present and rejects missing or repeated IDs.
+The `group_key` instead names the dependence grouping. For example, Beat AML has a
+unique `specimen_id` per row but clusters by the `patient_id` obtained by joining
+the public sample crosswalk. See `examples/beataml_patient_bootstrap.json`.
+The full verifier creates and checks the temporary joined table when a workbook is
+supplied. A manifest records the intended grouping and does not infer it from rows.
