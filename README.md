@@ -1,121 +1,111 @@
-# ATAP-M8 — a computational susceptibility map for BAX-independent salvage in BH3-mimetic-resistant blood cancers
+<h1 align="center">ATAP-M8</h1>
 
-[![CI](https://github.com/ImSpxrsh/ATAP/actions/workflows/ci.yml/badge.svg)](https://github.com/ImSpxrsh/ATAP/actions/workflows/ci.yml)
+<p align="center">
+  A computational susceptibility map for BAX/BAK-independent salvage<br>in BH3-mimetic-resistant blood cancers
+</p>
 
-> Reproducible: `make all` runs data → harmonize → analysis → figures; `make test` runs the suite (12 tests).
+<p align="center">
+  <a href="paper/manuscript_full.md">Draft manuscript</a>,
+  <a href="RESULTS_SUMMARY.md">Results summary</a>,
+  <a href="MODEL_CARD.md">Model card</a>,
+  <a href="docs/LIMITATIONS.md">Limitations</a>
+</p>
 
-> **Honesty boundary (load-bearing).** This project predicts *susceptibility from mechanism*.
-> It uses **zero ATAP response data** (none exists for blood cancer). Every susceptibility
-> statement is **predicted, not measured**. **No efficacy is claimed or shown.** See
-> [`GUARDRAILS.md`](GUARDRAILS.md).
+<p align="center">
+  <a href="https://github.com/ImSpxrsh/ATAP/actions/workflows/ci.yml"><img src="https://github.com/ImSpxrsh/ATAP/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
 
-## The idea in one paragraph
-BH3-mimetics (venetoclax, MCL-1 inhibitors) kill cancer cells by freeing the executioners
-**BAX/BAK** to permeabilize mitochondria. When a tumor loses BAX/BAK (mutation, deletion, or
-silencing), the **entire BH3-mimetic class fails at the executioner step**. **ATAP-M8** — an
-amphipathic tail-anchoring peptide from Bfl-1 (BCL2A1 aa 147–175) — forms the mitochondrial
-pore **directly, without BAX/BAK**. This repo asks, computationally and from public data
-only: *which blood cancers are executioner-deficient and guardian-dependent, and therefore
-mechanistically rational targets for a BAX-independent agent* — and *where inside a tumor*
-that need is localized.
+> [!IMPORTANT]
+> This project predicts susceptibility from mechanism, using public data. It contains no ATAP response data, and it shows
+> no evidence that ATAP works in blood cancer. See [GUARDRAILS.md](GUARDRAILS.md).
 
-## This repo is the union of two independent implementations
-The project was built **twice, independently**, and both implementations reached the **same
-conclusion** — which is built-in replication, not redundancy:
+Venetoclax and other BH3-mimetics kill cancer cells by releasing BAX and BAK, the proteins that permeabilize mitochondria.
+A tumor that has lost both can resist the whole drug class. ATAP is a peptide from Bfl-1 (BCL2A1 residues 147 to 175) that
+forms the mitochondrial pore without them. This repository asks which blood cancers would be rational targets for such an
+agent.
 
-| Track | Lives in | Strengths |
-|-------|----------|-----------|
-| **Core library** | `src/atap/` + `scripts/` | Clean OO package (`SusceptibilityModel`, `Cohort`); BeatAML primary-cohort validation; monocytic-confound discrimination battery; glioblastoma spatial |
-| **Extended analyses** | `src/*.py` + `figures/` | DepMap+GDSC breadth; real 10x Visium spatial routing + S³ stability; pan-BH3-mimetic test; susceptibility ablation; synthetic method-validation; acquisition roadmap; full F1–F13 figure suite |
+<p align="center">
+  <img src="outputs/figures/F1_mechanism_schematic.png" alt="BH3-mimetics act through BAX and BAK, while ATAP-M8 forms the pore directly" width="640"><br>
+  <sub>The mechanistic rationale, from published biology.</sub>
+</p>
 
-**Both agree:** the **guardian-dependence axis** predicts venetoclax resistance (real signal);
-the **executioner-loss axis** is **null in cell lines/patients** (rare event, weak expression
-proxy) — so ATAP's target is a *rare executioner-deficient subset*, and proving it needs
-**functional** data (BH3 profiling) or **engineered BAX/BAK-null lines**, not more correlation.
+## Main result
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full tech stack and how each pipeline flows.
+The score has two parts. Dependence on the guardian proteins BCL-2 and MCL-1 tracks measured venetoclax resistance. Loss
+of BAX and BAK, the part that motivates ATAP, does not.
 
-## Key findings (every number traces to a saved figure/table)
-- **BeatAML primary cohort** (n=367): mechanistic venetoclax_score vs ex-vivo AUC ρ=−0.275,
-  permutation p=0.0005 — the model identifies the venetoclax-**resistant** population.
-  *(core track; `scripts/04`, `results/figures/beataml_backbone.png`)*
-- **Discrimination battery:** that composite is **beaten by BCL2 expression alone** (ρ=−0.567)
-  and a **monocytic-differentiation signature dominates** (ρ=+0.721) — reported, not buried.
-  *(core track; `scripts/08`)*
-- **Susceptibility score** tracks observed venetoclax resistance: DepMap ρ=0.34, BeatAML ρ=0.23.
-  *(extended; F7, F8)*
-- **Calibrated "tipping point":** a bootstrapped decision boundary predicts venetoclax response
-  (DepMap AUC=0.75, BeatAML AUC=0.64), **driven by the guardian axis** (β CI excludes 0) with the
-  **executioner axis null** (β CI spans 0) — a real, data-calibrated threshold, not a fabricated
-  physical ratio. *(extended; F_tipping_point)*
-- **Three converging nulls** (M3 confounders, pan-BH3-mimetic MCL1i crux, ablation) show the
-  executioner axis is orthogonal to measured venetoclax resistance. *(extended; F5, ablation, PANMIMETIC)*
-- **Spatial routing** on real 10x Human Lymph Node Visium: 16% "bypass-required" spots, per-spot
-  S³ stability. *(extended; F9, F10)* Plus glioblastoma spatial stability. *(core; `results/glioblastoma/`)*
-- **Single-cell layer (van Galen AML atlas, 3,434 malignant cells):** monocytic malignant cells
-  occupy a distinct **MCL-1-high, guardian-dependent** state (MCL1 p=8×10⁻⁶⁴; guardian dependence
-  0.67 vs 0.25, p=1×10⁻⁶⁹) with **identical executioner availability** — a single-cell mechanism
-  for the monocytic venetoclax-resistance signature, in the exact axis the framework scores.
-  *(extended; F_singlecell)* **The strongest positive result — independently recovers known
-  MCL1-driven monocytic resistance biology at single-cell resolution.**
-- **Prognostic layer (BeatAML, n=649):** the mechanistic score is a drug-response axis, **not** an
-  independent prognostic marker — the crude executioner-survival signal (HR 0.86, p=0.004) is
-  confounded and null after ELN2017/age adjustment. *(extended; F_survival — honest rigor)*
-- **Cross-disease external validation:** BCL-2 dependence predicts venetoclax response in an
-  independent CLL cohort (Chong 2025); 184 CLL venetoclax responses staged (PACE/Dietrich).
-- **Methods validated** synthetically (recovery ROC-AUC=1.0; permutation nulls). *(extended; F11, F12)*
-- **Prior-art gate:** heme indication appears literature-open (all prior ATAP work solid-tumor);
-  patent scope flagged for IP counsel. *(both; `outputs/logs/priorart_log.md`)*
+<p align="center">
+  <img src="outputs/figures/F_ablation_susceptibility.png" alt="Correlation with venetoclax resistance for guardian dependence, executioner deficiency and the combined score" width="640"><br>
+  <sub>Correlation with observed venetoclax resistance in cell lines (DepMap) and patient samples (Beat AML).</sub>
+</p>
 
-## Repository layout
-```
-README.md              this file
-ARCHITECTURE.md        tech stack + how both pipelines work (read this next)
-GUARDRAILS.md          non-negotiable honesty constraints (§1–6)
-RESULTS_SUMMARY.md     one-page findings (extended track); core track in docs/
-config.yaml            single merged source of truth (both pipelines read it)
-environment.yml        conda env   |   requirements.txt   pip alternative
+BAX/BAK loss is rare in these cohorts, at about 5% of blood cancer cell lines, and RNA expression is a weak proxy for the
+function of these proteins. The data therefore cannot settle the question. A direct test needs functional BH3 profiling
+or cell lines engineered without BAX and BAK.
 
-src/
-  atap/                CORE LIBRARY — importable package (biology, data, features, scoring, spatial)
-  *.py                 EXTENDED MODULES — panels, backbone, confounders, multiverse, stratify,
-                       spatial, spatial_run, validation, priorart, functional, panmimetic, ablation
-  data/                fetch_data.py, harmonize.py (extended-track data layer)
-scripts/               core-track runnable pipeline, numbered 01–11
-figures/               extended-track figure generators (fig_*.py) + house style
-acquisition/           data-acquisition roadmap (dbGaP DAR, BH3-profiling targets, wet-lab plan)
-outputs/               extended-track figures/, tables/, logs/
-results/               core-track results (glioblastoma spatial, rendered figures)
-paper/                 manuscript + poster (claim→figure→guardrail map)
-docs/                  methods, DECISIONS, BLOCKERS, LIMITATIONS, NOTES, PROGRESS, DATA
-tests/                 core-track pipeline tests
-```
+## Results
 
-## Quickstart
+| Analysis | Data | Result |
+|---|---|---|
+| Venetoclax score against ex vivo response | Beat AML, 367 patients | ρ = −0.275, permutation p = 0.0005 |
+| BCL2 expression alone, same data | Beat AML, 367 patients | ρ = −0.567, stronger than the score |
+| Monocytic signature, same data | Beat AML, 367 patients | ρ = +0.721, the strongest predictor |
+| Susceptibility score against resistance | DepMap; Beat AML | ρ = 0.34; ρ = 0.23 |
+| BAX/BAK loss across 360 specifications | Cell lines | 77% in the expected direction, none significant after FDR correction |
+| BAX/BAK loss across BH3-mimetic classes | GDSC | No class-wide association |
+| Guardian dependence in single cells | van Galen AML atlas, 3,434 malignant cells | 0.67 in monocytic cells against 0.25 in primitive cells |
+| Spatial map | 10x Visium human lymph node | 16% of spots are guardian-dependent with low BAX/BAK expression |
+| Survival | Beat AML, 649 patients | Not an independent prognostic marker after adjustment |
+
+The single-cell result recovers known biology: monocytic AML cells rely on MCL-1. The spatial map uses
+lymph node tissue, so it demonstrates the method and makes no claim about bone marrow.
+
+## Two implementations
+
+The pipeline was written twice, independently, and both versions reached the conclusion above.
+
+| Track | Location | Covers |
+|---|---|---|
+| Core | `src/atap/`, `scripts/` | Beat AML validation, confounder tests, glioblastoma spatial analysis |
+| Extended | `src/*.py`, `figures/` | DepMap and GDSC, lymph node spatial map, single cells, ablation, survival, synthetic validation |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) describes how each one works.
+
+## Reproduce
+
 ```bash
-# environment
-conda env create -f environment.yml    # or: pip install -r requirements.txt
-
-# --- core-track pipeline ---  imports src/atap, reads config.yaml
-python scripts/04_validate_beataml.py   # M2 backbone on real BeatAML patients
-python scripts/08_discrimination.py     # biology-vs-artifact battery
-python scripts/11_spec_curve.py         # M4 specification curve
-
-# --- extended-track pipeline ---  reads config.yaml
-python src/data/fetch_data.py           # download all datasets -> data/raw + MANIFEST
-python src/data/harmonize.py            # build data/processed tables
-python src/backbone.py                  # M2   |  src/confounders.py  M3
-python src/multiverse.py                # M4   |  src/stratify.py     M5/M6
-python src/spatial_run.py               # M7 on real 10x Visium
-python src/panmimetic.py                # pan-BH3-mimetic test
-python src/ablation.py                  # susceptibility ablation
-python src/validation.py                # M8 synthetic validation
-for f in figures/fig_*.py; do python "$f"; done   # F1–F13
+conda env create -f environment.yml    # or: make setup
+make test                              # 12 unit tests, no data download
+make all                               # download data, run the analyses, build the figures
 ```
-Both pipelines: `ROOT=parents[1]`, `sys.path` includes `src/`, all read the root `config.yaml`.
-Raw data (~GBs) is gitignored; provenance is in [`data/raw/MANIFEST.md`](data/raw/MANIFEST.md).
 
-## What a human must still decide
-See [`docs/BLOCKERS.md`](docs/BLOCKERS.md): (1) ATAP patent claim scope (IP professional);
-(2) a real bone-marrow-niche spatial dataset for a marrow claim; (3) functional BH3-profiling
-data to test the executioner axis; (4) the wet-lab single-prediction validation.
+`make all` runs the extended track and downloads several gigabytes. The steps are also available separately as `make data`,
+`make harmonize`, `make analysis` and `make figures`. Core-track scripts run on their own:
+
+```bash
+python scripts/04_validate_beataml.py    # score against patient response
+python scripts/08_discrimination.py      # comparison with simpler predictors
+python scripts/11_spec_curve.py          # specification curve
+```
+
+[`data/raw/MANIFEST.md`](data/raw/MANIFEST.md) records where each dataset comes from.
+
+## Repository
+
+```
+src/atap/       core library
+src/            extended-track modules
+scripts/        core-track scripts, numbered in order
+figures/        figure generators
+outputs/        extended-track figures, tables and logs
+results/        core-track results
+acquisition/    plans for functional data and the bench test
+paper/          manuscript and poster
+docs/           methods, decisions, limitations and open questions
+tests/          unit tests
+```
+
+## Open questions
+
+[docs/BLOCKERS.md](docs/BLOCKERS.md) lists what the project still needs: functional BH3-profiling data, a bone-marrow
+spatial dataset, one [pre-registered bench test](acquisition/validation_plan_prereg.md), and a review of patent scope.
