@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://eigtrust.acm.org/trust2027/"><img src="assets/acm-trust.png" alt="ACM Conference on Trustworthy and Responsible AI and Computing Systems" width="420"></a>
+</p>
+
 <h1 align="center">ATAP-M8</h1>
 
 <p align="center">
@@ -8,7 +12,8 @@
   <a href="paper/manuscript_full.md">Draft manuscript</a>,
   <a href="RESULTS_SUMMARY.md">Results summary</a>,
   <a href="MODEL_CARD.md">Model card</a>,
-  <a href="docs/LIMITATIONS.md">Limitations</a>
+  <a href="docs/LIMITATIONS.md">Limitations</a><br>
+  Submitted to <a href="https://eigtrust.acm.org/trust2027/">ACM TRUST 2027</a>
 </p>
 
 <p align="center">
